@@ -1,0 +1,16 @@
+{
+    "name": "firstlightui/speech",
+    "description": "On-device speech recognition for NativePHP Mobile on iOS and Android.",
+    "type": "nativephp-plugin",
+    "require": {
+        "php": "^8.3",
+        "nativephp/mobile": "^4.10"
+    },
+    "require-dev": {"laravel/framework": "^12.0 || ^13.0"},
+    "autoload": {"psr-4": {"FirstlightUI\\Speech\\": "src/"}},
+    "extra": {
+        "laravel": {"providers": ["FirstlightUI\\Speech\\SpeechServiceProvider"]},
+        "nativephp": {"manifest": "nativephp.json"}
+    },
+    "scripts": {"test": "@php tests/contract.php"}
+}

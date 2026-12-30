@@ -1,0 +1,7 @@
+/vendor/
+/composer.lock
+/.build/
+/tests/android/.gradle/
+/tests/android/build/
+/tests/android/local.properties
+/tests/android/.kotlin/
