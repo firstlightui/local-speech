@@ -2,13 +2,12 @@
 
 Recognise a short spoken command on the phone with NativePHP Mobile 4.10. The plugin returns text to your app. It has no Home Assistant dependency, server recogniser, audio upload or automatic keyboard fallback. Your app decides whether to send the final text to Assist.
 
-## Install the development version
+## Install the beta
 
-From your Laravel app root, point Composer at the [MIT-licensed](LICENSE) plugin on GitHub. The original `1.0.0-beta1` tag predates the package rename. Use `dev-main` for Local Speech and commit your app’s lockfile.
+Install the [MIT-licensed](LICENSE) plugin from [Packagist](https://packagist.org/packages/firstlightui/local-speech) in your Laravel app:
 
 ```sh
-composer config repositories.local-speech vcs https://github.com/firstlightui/local-speech
-composer require firstlightui/local-speech:dev-main
+composer require firstlightui/local-speech:1.0.0-beta2
 php artisan native:plugin:register firstlightui/local-speech
 php artisan native:plugin:list
 php artisan native:plugin:validate vendor/firstlightui/local-speech
@@ -21,7 +20,7 @@ Check that `FirstlightUI\Speech\SpeechServiceProvider::class` appears in `App\Pr
 In a SuperNative component, keep the session ID until a matching terminal event arrives. Tap once to start and again to finish. A recogniser can finish early. **Stop requests a final result; it does not discard the command.** To discard, clear the ID before calling stop and ignore the late result.
 
 ```blade
-<native:button label="{{ $speechId === null ? 'Speak command' : 'Finish speaking' }}" @press="toggleMic" />
+<native:button @press="toggleMic">{{ $speechId === null ? 'Speak command' : 'Finish speaking' }}</native:button>
 ```
 
 ```php
