@@ -51,7 +51,7 @@ object SpeechFunctions {
             main.post {
                 when {
                     active == null -> Session(activity, id, locale).also { active = it }.begin()
-                    active?.id != id -> failure(activity, id, "busy", "Another command is active.")
+                    active?.id != id -> failure(activity, id, "busy", "Another transcription session is active.")
                 }
             }
             return BridgeResponse.success(mapOf("id" to id))
@@ -99,7 +99,7 @@ object SpeechFunctions {
                 if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                     return listen()
                 }
-                // A late grant after stop must never start this or a later command.
+                // A late grant after stop must never start this or a later session.
                 permission = activity.activityResultRegistry.register(
                     "firstlight.speech.${UUID.randomUUID()}", ActivityResultContracts.RequestPermission()
                 ) { granted ->

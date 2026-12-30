@@ -5,7 +5,7 @@
             "name": "Speech.Start",
             "android": "dev.firstlightui.plugins.speech.SpeechFunctions.Start",
             "ios": "SpeechFunctions.Start",
-            "description": "Request permission and recognise one command on the device."
+            "description": "Request permission and start transcribing speech on the device."
         },
         {
             "name": "Speech.Stop",
@@ -21,8 +21,8 @@
     "ios": {
         "min_version": "18.2",
         "info_plist": {
-            "NSMicrophoneUsageDescription": "Use the microphone to hear a command when you tap the mic button.",
-            "NSSpeechRecognitionUsageDescription": "Turn your spoken command into text on this device."
+            "NSMicrophoneUsageDescription": "Use the microphone to capture your speech when you start transcription.",
+            "NSSpeechRecognitionUsageDescription": "Turn your speech into text on this device."
         }
     },
     "events": [

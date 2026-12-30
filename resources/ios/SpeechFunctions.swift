@@ -167,7 +167,7 @@ private final class SpeechSession: NSObject {
             if output.frameLength > 0 { input.yield(AnalyzerInput(buffer: output)) }
         }) else { return }
 
-        // A final segment is not a final command. Drain all segments after stop.
+        // Drain all confirmed segments after stop to assemble the final transcript.
         let collector = Task { () throws -> String in
             var confirmed = ""
             do {
@@ -253,7 +253,7 @@ private final class SpeechSession: NSObject {
                 if let error = error as NSError? {
                     switch (error.domain, error.code) {
                     case ("kLSRErrorDomain", 201):
-                        self.fail("unavailable", "iOS couldn’t start on-device speech recognition. Check Siri and Dictation settings or type your command.")
+                        self.fail("unavailable", "iOS couldn’t start on-device speech recognition. Check Siri and Dictation settings or type instead.")
                     case ("kLSRErrorDomain", 102):
                         self.fail("unsupported_locale", "Download the Dictation language in Settings → General → Keyboard while online.")
                     case ("kAFAssistantErrorDomain", 1110):

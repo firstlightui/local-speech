@@ -1,6 +1,6 @@
 # Firstlight Local Speech
 
-Recognise a short spoken command on the phone with NativePHP Mobile 4.10. The plugin returns text to your app. It has no Home Assistant dependency, server recogniser, audio upload or automatic keyboard fallback. Your app decides whether to send the final text to Assist.
+Transcribe speech on iOS and Android with NativePHP Mobile 4.10. Local Speech uses the phone’s installed speech models and returns text through PHP events. It never uploads audio or switches to a cloud recogniser.
 
 ## Install the beta
 
@@ -17,10 +17,10 @@ Check that `FirstlightUI\Speech\SpeechServiceProvider::class` appears in `App\Pr
 
 ## Connect a mic button
 
-In a SuperNative component, keep the session ID until a matching terminal event arrives. Tap once to start and again to finish. A recogniser can finish early. **Stop requests a final result; it does not discard the command.** To discard, clear the ID before calling stop and ignore the late result.
+Tap once to start listening and again to finish. The recogniser may finish on its own. Keep the session ID until you receive the matching final transcript or error. **Stop requests a final transcript.** To discard it, clear the ID before calling stop and ignore the late result.
 
 ```blade
-<native:button @press="toggleMic">{{ $speechId === null ? 'Speak command' : 'Finish speaking' }}</native:button>
+<native:button @press="toggleMic">{{ $speechId === null ? 'Start listening' : 'Finish speaking' }}</native:button>
 ```
 
 ```php
@@ -33,6 +33,7 @@ use Native\Mobile\Attributes\On;
 // Inside your NativeComponent:
 public ?string $speechId = null;
 public string $preview = '';
+public string $transcript = '';
 public ?string $speechError = null;
 
 public function toggleMic(): void
@@ -47,6 +48,7 @@ public function toggleMic(): void
         $this->speechId = Speech::start();
     } catch (\RuntimeException $e) {
         $this->speechId = null;
+        $this->preview = '';
         $this->speechError = $e->getMessage();
     }
 }
@@ -67,9 +69,7 @@ public function finishSpeech(string $id, string $text): void
     }
     $this->speechId = null;
     $this->preview = '';
-    if (trim($text) !== '') {
-        $this->sendToAssist($text); // Your existing text-only handler.
-    }
+    $this->transcript = trim($text);
 }
 
 #[On(SpeechFailed::class)]
@@ -83,7 +83,7 @@ public function speechFailed(string $id, string $code, string $message): void
 }
 ```
 
-Display `preview` as provisional text and `speechError` beside a typed input. A partial replaces the previous preview, may change completely, and might never arrive. Never submit it, even after a timeout. Treat transcripts as user input: apply normal authorisation and confirm consequential commands. Avoid logging transcripts. Use only one command handler, not both a component and a global listener.
+Display `preview` while listening and `transcript` when recognition finishes. Each partial replaces the last and may change completely. Some devices only return a final transcript. If recognition fails, show `speechError` and let the user retry or type. Avoid logging transcripts.
 
 ## Session contract
 
@@ -100,7 +100,7 @@ The native methods `Speech.Start` (`id`, optional `locale`) and `Speech.Stop` (`
 
 ## Platform limits and privacy
 
-On iOS 26+, `SpeechAnalyzer` and `SpeechTranscriber` use installed on-device models and microphone permission. The plugin checks preferred languages in order, choosing an exact match before a regional variant with the same language and script. Explicit overrides require a matching installed model. Unsupported hardware or missing models produce an error without downloading anything. Tap Finish to end capture promptly. The plugin combines confirmed segments into one command after the audio ends, never promoting a provisional result.
+On iOS 26+, `SpeechAnalyzer` and `SpeechTranscriber` use installed on-device models and microphone permission. The plugin checks preferred languages in order, choosing an exact match before a regional variant with the same language and script. Explicit overrides require a matching installed model. Unsupported hardware or missing models produce an error without downloading anything. Tap Finish to end capture promptly. The plugin combines confirmed segments into one transcript after the audio ends, never promoting a provisional result.
 
 On iOS 18.2 through 25, `SFSpeechRecognizer` requires speech recognition and microphone permissions and must support local processing. Apple’s default recogniser can use the keyboard dictation language if the system language is unsupported. [Apple’s error 201](https://developer.apple.com/documentation/speech/sfspeechrecognitiontask/error) refers to Siri or Dictation and maps to `unavailable`. It does not identify which setting is off. Offer typing even when microphone access and Dictation are already enabled.
 
@@ -108,7 +108,7 @@ On Android 13+, the plugin checks installed on-device packs in phone language pr
 
 - iOS: build with Xcode 26 or later. The build supplies `NSMicrophoneUsageDescription` and `NSSpeechRecognitionUsageDescription`. Avoid recording concurrently with another audio session. Simulators may lack speech models or hardware support.
 - Android: the build adds `RECORD_AUDIO` and a package visibility query for `android.speech.RecognitionService`. API 31+ and an on-device speech provider with the requested language are required. Older phones can run the host app but receive `unsupported_device`. Only the on-device recogniser is used. The provider controls silence detection, partial results and language availability errors.
-- Keep a normal text field and explicit Send button. Users can type or choose their keyboard's dictation button. Keyboard dictation has its own privacy settings and may send audio off-device. Never invoke it automatically or promise that it works offline.
+- Offer a text field so people can type or choose their keyboard’s dictation button. Keyboard dictation has its own privacy settings and may send audio off-device.
 
 ## Verification
 
@@ -116,4 +116,4 @@ Run `composer install` and `composer test` in this package. With JDK 21, Android
 
 In a simulator consumer, check both usage descriptions in the built Info.plist. With the app active in the foreground, start with `zz-ZZ` twice in succession, waiting for each failure. Expect two distinct IDs, one `unsupported_locale` per ID and no transcripts. Check the merged Android manifest for the permission and query after two builds.
 
-For a separately authorised device check, go offline and say “turn on the kitchen light” in the device language into a test screen with a recording text handler instead of live Assist. Verify a matching final result only once, then test an explicit locale, denial, silence, stopping during permission, backgrounding and a missing model. No failure or partial should reach the command handler. Reconnect only when ready to test the app's text transport.
+To check on-device recognition, disconnect the phone from the network and speak a short sentence in the device language. Check that the session produces one matching final transcript. Test an explicit locale, permission denial, silence, stopping during permission, backgrounding and a missing model. A failure or partial result should never replace the final transcript.
