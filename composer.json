@@ -1,5 +1,6 @@
 {
-    "name": "firstlightui/speech",
+    "name": "firstlightui/local-speech",
+    "license": "MIT",
     "description": "On-device speech recognition for NativePHP Mobile on iOS and Android.",
     "type": "nativephp-plugin",
     "require": {

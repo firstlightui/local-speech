@@ -1,17 +1,17 @@
-# Firstlight Speech
+# Firstlight Local Speech
 
 Recognise a short spoken command on the phone with NativePHP Mobile 4.10. The plugin returns text to your app. It has no Home Assistant dependency, server recogniser, audio upload or automatic keyboard fallback. Your app decides whether to send the final text to Assist.
 
-## Install from a local checkout
+## Install the development version
 
-Place the package at `packages/firstlightui/speech` in a Laravel app. From the app root:
+From your Laravel app root, point Composer at the [MIT-licensed](LICENSE) plugin on GitHub. The original `1.0.0-beta1` tag predates the package rename. Use `dev-main` for Local Speech and commit your app’s lockfile.
 
 ```sh
-composer config repositories.speech path packages/firstlightui/speech
-composer require 'firstlightui/speech:@dev'
-php artisan native:plugin:register firstlightui/speech
+composer config repositories.local-speech vcs https://github.com/firstlightui/local-speech
+composer require firstlightui/local-speech:dev-main
+php artisan native:plugin:register firstlightui/local-speech
 php artisan native:plugin:list
-php artisan native:plugin:validate vendor/firstlightui/speech
+php artisan native:plugin:validate vendor/firstlightui/local-speech
 ```
 
 Check that `FirstlightUI\Speech\SpeechServiceProvider::class` appears in `App\Providers\NativeServiceProvider::plugins()`. Rebuild each native binary with `php artisan native:run ios` or `php artisan native:run android`. Hot reload alone cannot add permissions or bridge functions. Firstlight UI is optional.
